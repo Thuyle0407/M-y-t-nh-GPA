@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GPA Calculator - Professional Version</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-10">
+    <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-2xl">
+        <h2 class="text-3xl font-bold mb-6 text-center text-blue-800">Hệ Thống Tính Điểm GPA</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700">Tên môn học</label>
+                <input id="subject" type="text" placeholder="Ví dụ: Cấu trúc máy tính" class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Số tín chỉ</label>
+                <input id="credit" type="number" class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Giữa kỳ (30%)</label>
+                <input id="midterm" type="number" class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Quá trình (20%)</label>
+                <input id="process" type="number" class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Cuối kỳ (50%)</label>
+                <input id="finalExam" type="number" class="w-full border p-2 rounded">
+            </div>
+        </div>
+
+        <button onclick="addSubject()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition mb-8">
+            Thêm môn học & Tính toán
+        </button>
+
+        <div class="border-t pt-6">
+            <h3 class="font-bold text-lg mb-4 text-gray-800">Danh sách kết quả học phần:</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50">
+                            <th class="p-2 border">Môn học</th>
+                            <th class="p-2 border text-center">Tín chỉ</th>
+                            <th class="p-2 border text-center">Hệ 10</th>
+                            <th class="p-2 border text-center">Hệ 4</th>
+                            <th class="p-2 border text-center">Chữ</th>
+                        </tr>
+                    </thead>
+                    <ul id="list" class="divide-y divide-gray-200">
+                        </ul>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600">Xếp loại học lực:</p>
+                    <span id="rank" class="text-2xl font-black text-blue-700">-</span>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-600">CGPA (Hệ 4):</p>
+                    <span id="result" class="text-4xl font-black text-red-600">0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let subjects = [];
+
+        // Chuyển đổi logic từ C++ sang JS
+        function convertToGPA(score) {
+            if (score >= 8.5) return 4.0;
+            else if (score >= 7.8) return 3.5;
+            else if (score >= 7.0) return 3.0;
+            else if (score >= 6.3) return 2.5;
+            else if (score >= 5.5) return 2.0;
+            else if (score >= 4.8) return 1.5;
+            else if (score >= 4.0) return 1.0;
+            else return 0.0;
+        }
+
+        function getDiemChu(score) {
+            if (score >= 9.5) return "A+";
+            else if (score >= 8.5) return "A";
+            else if (score >= 8.0) return "B+";
+            else if (score >= 7.0) return "B";
+            else if (score >= 6.5) return "C+";
+            else if (score >= 5.5) return "C";
+            else if (score >= 5.0) return "D+";
+            else if (score >= 4.0) return "D";
+            else return "F";
+        }
+
+        function getXepLoai(cgpa) {
+            if (cgpa >= 3.6) return "Xuất sắc";
+            else if (cgpa >= 3.20) return "Giỏi";
+            else if (cgpa >= 2.5) return "Khá";
+            else if (cgpa >= 2.00) return "Trung bình";
+            else if (cgpa >= 1.00) return "Yếu";
+            else return "Kém";
+        }
+
+        function addSubject() {
+            const name = document.getElementById('subject').value;
+            const credit = parseFloat(document.getElementById('credit').value);
+            const m = parseFloat(document.getElementById('midterm').value);
+            const p = parseFloat(document.getElementById('process').value);
+            const e = parseFloat(document.getElementById('finalExam').value);
+
+            if (!name || isNaN(credit) || isNaN(m) || isNaN(p) || isNaN(e)) {
+                alert("Vui lòng nhập đầy đủ tên môn và các đầu điểm!");
+                return;
+            }
+
+            const finalScore = (m * 0.3 + p * 0.2 + e * 0.5);
+            const gpa4 = convertToGPA(finalScore);
+            const gradeChar = getDiemChu(finalScore);
+
+            subjects.push({ name, credit, finalScore, gpa4, gradeChar });
+            render();
+
+            // Reset input
+            document.querySelectorAll('input').forEach(i => i.value = '');
+        }
+
+        function render() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            let totalWeightedGPA = 0, totalCredits = 0;
+            
+            subjects.forEach(item => {
+                totalWeightedGPA += item.gpa4 * item.credit;
+                totalCredits += item.credit;
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-2 border">${item.name}</td>
+                        <td class="p-2 border text-center">${item.credit}</td>
+                        <td class="p-2 border text-center font-semibold">${item.finalScore.toFixed(1)}</td>
+                        <td class="p-2 border text-center text-blue-600 font-bold">${item.gpa4.toFixed(1)}</td>
+                        <td class="p-2 border text-center font-bold">${item.gradeChar}</td>
+                    </tr>`;
+            });
+
+            if (totalCredits > 0) {
+                const cgpa = totalWeightedGPA / totalCredits;
+                document.getElementById('result').innerText = cgpa.toFixed(2);
+                document.getElementById('rank').innerText = getXepLoai(cgpa);
+            }
+        }
+    </script>
+</body>
+</html>
